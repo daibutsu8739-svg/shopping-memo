@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>買い物メモ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f9fafb;
+      color: #111827;
+    }
+    .app { max-width: 520px; margin: 0 auto; }
+    .total-box {
+      position: sticky;
+      top: 0;
+      background: #111827;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .total-value { font-size: 1.5rem; font-weight: 700; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 110px 36px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #fff;
+    }
+    input[type="number"] { text-align: right; }
+    .del {
+      border: none;
+      background: #fee2e2;
+      color: #991b1b;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button.main {
+      flex: 1;
+      padding: 12px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .add { background: #2563eb; color: #fff; }
+    .clear { background: #e5e7eb; color: #111827; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="total-box">
+      <span>合計</span>
+      <span class="total-value" id="total">¥0</span>
+    </div>
+    <div id="rows"></div>
+    <div class="actions">
+      <button class="main add" id="addBtn">＋ 行を追加</button>
+      <button class="main clear" id="clearBtn">全消去</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'shopping_memo_v1';
+    const rowsEl = document.getElementById('rows');
+    const totalEl = document.getElementById('total');
+
+    function loadItems() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(data) && data.length ? data : [{ name: '', price: '' }];
+      } catch {
+        return [{ name: '', price: '' }];
+      }
+    }
+
+    function saveItems(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function calcTotal(items) {
+      const sum = items.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+      totalEl.textContent = '¥' + sum.toLocaleString('ja-JP');
+    }
+
+    function render() {
+      const items = loadItems();
+      rowsEl.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.placeholder = '買うもの';
+        nameInput.value = item.name;
+        nameInput.addEventListener('input', () => {
+          items[idx].name = nameInput.value;
+          saveItems(items);
+        });
+
+        const priceInput = document.createElement('input');
+        priceInput.type = 'number';
+        priceInput.inputMode = 'numeric';
+        priceInput.placeholder = '価格';
+        priceInput.value = item.price;
+        priceInput.addEventListener('input', () => {
+          items[idx].price = priceInput.value;
+          saveItems(items);
+          calcTotal(items);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del';
+        delBtn.type = 'button';
+        delBtn.textContent = '×';
+        delBtn.setAttribute('aria-label', '行を削除');
+        delBtn.addEventListener('click', () => {
+          items.splice(idx, 1);
+          if (!items.length) items.push({ name: '', price: '' });
+          saveItems(items);
+          render();
+        });
+
+        row.append(nameInput, priceInput, delBtn);
+        rowsEl.appendChild(row);
+      });
+
+      calcTotal(items);
+    }
+
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const items = loadItems();
+      items.push({ name: '', price: '' });
+      saveItems(items);
+      render();
+      const inputs = rowsEl.querySelectorAll('input[type="text"]');
+      inputs[inputs.length - 1]?.focus();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (!confirm('すべて消去しますか？')) return;
+      const fresh = [{ name: '', price: '' }];
+      saveItems(fresh);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
