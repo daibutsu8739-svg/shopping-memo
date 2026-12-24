@@ -1,0 +1,1 @@
+{"background_color":"#f9fafb","description":"買うものと価格を入力して合計を計算する買い物メモ","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"},{"purpose":"maskable","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"lang":"ja","name":"買い物メモ","scope":"./","short_name":"買い物メモ","start_url":"./","theme_color":"#111827"}

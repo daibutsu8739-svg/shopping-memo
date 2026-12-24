@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="買い物メモ">
+  <rect width="512" height="512" fill="#111827"/>
+  <rect x="146" y="86" width="220" height="340" rx="34" fill="#ffffff"/>
+  <circle cx="256" cy="190" r="58" fill="#2563eb"/>
+  <text x="256" y="218" text-anchor="middle" font-family="Arial, sans-serif" font-size="76" font-weight="700" fill="#ffffff">¥</text>
+  <rect x="188" y="286" width="136" height="24" rx="12" fill="#111827"/>
+  <rect x="188" y="336" width="98" height="24" rx="12" fill="#93c5fd"/>
+  <rect x="188" y="386" width="118" height="24" rx="12" fill="#d1d5db"/>
+</svg>
